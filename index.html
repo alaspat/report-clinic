@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dental Clinics Technical Report (1-17)</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --work-bg: #ecfdf5;
+      --work-border: #10b981;
+      --parts-bg: #eff6ff;
+      --parts-border: #3b82f6;
+      --notes-bg: #fffbeb;
+      --notes-border: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-top: 5px solid var(--primary);
+    }
+
+    header h1 { font-size: 1.35rem; color: var(--primary-dark); }
+    header p { font-size: 0.9rem; color: var(--muted); }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      transition: 0.15s;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-pdf { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .btn-pdf:hover { background: #1e40af; }
+    .btn-danger { color: #b91c1c; border-color: #fecaca; }
+    .btn-danger:hover { background: #fef2f2; }
+
+    .tabs-wrapper {
+      background: var(--card);
+      padding: 14px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover { border-color: var(--primary); }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tab-btn.all-tab { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .tab-btn.all-tab.active { background: #0f766e; border-color: #0f766e; }
+
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-ok { background: #22c55e; }
+    .dot-pending { background: #94a3b8; }
+    .dot-warn { background: #f59e0b; }
+
+    .report-card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+      padding: 24px;
+    }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .report-header h2 { color: var(--primary-dark); font-size: 1.3rem; }
+
+    .section {
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border-left: 5px solid;
+    }
+    .section-work { background: var(--work-bg); border-color: var(--work-border); }
+    .section-parts { background: var(--parts-bg); border-color: var(--parts-border); }
+    .section-notes { background: var(--notes-bg); border-color: var(--notes-border); }
+
+    .section h3 {
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #334155;
+    }
+    .section-content { white-space: pre-line; font-size: 0.95rem; }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    .field-group { margin-bottom: 14px; }
+    .field-group label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.9rem; color: #334155; }
+
+    .clinics-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .clinic-summary-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      background: #fff;
+    }
+    .clinic-summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .clinic-summary-header h3 { color: var(--primary-dark); font-size: 1.08rem; }
+
+    .hidden { display: none !important; }
+    #printContainer { display: none; }
+
+    @page { size: A4 portrait; margin: 12mm; }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #appUI { display: none !important; }
+      #printContainer { display: block !important; width: 100%; }
+      .print-doc-header {
+        border-bottom: 2px solid #0f766e;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      .print-doc-header h1 { font-size: 18pt; color: #115e59; }
+      .print-unit-block {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .print-unit-block h2 {
+        font-size: 13pt;
+        color: #115e59;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 5px;
+        margin-bottom: 8px;
+      }
+      .print-section {
+        margin-bottom: 8px;
+        padding: 7px 10px;
+        border-left: 4px solid;
+        font-size: 9.5pt;
+      }
+      .print-section-work { background: #ecfdf5; border-color: #10b981; }
+      .print-section-parts { background: #eff6ff; border-color: #3b82f6; }
+      .print-section-notes { background: #fffbeb; border-color: #f59e0b; }
+      .print-section strong {
+        display: block;
+        font-size: 8.5pt;
+        text-transform: uppercase;
+        color: #334155;
+        margin-bottom: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="appUI" class="container">
+    <header>
+      <div>
+        <h1>Dental Clinics Technical Inspection Report</h1>
+        <p>17 Dental Units / Clinics — Maintenance, Required Parts & Notes</p>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn btn-pdf" onclick="downloadPDFAll()">⬇ Download PDF (All 17)</button>
+        <button type="button" class="btn btn-primary" onclick="printFullReport()">🖨 Print / Save PDF</button>
+        <button type="button" class="btn" onclick="openPrintTab()">↗ Open Printable Tab</button>
+        <button type="button" class="btn btn-danger" onclick="resetData()">↺ Reset</button>
+      </div>
+    </header>
+
+    <div class="tabs-wrapper" id="tabsContainer"></div>
+
+    <div id="allClinicsView" class="report-card">
+      <div class="report-header">
+        <h2>All Clinics Overview (1 – 17)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-pdf" onclick="downloadPDFAll()">⬇ Download PDF</button>
+          <button type="button" class="btn btn-primary" onclick="printFullReport()">🖨 Print All</button>
+        </div>
+      </div>
+      <div class="clinics-grid" id="allClinicsGrid"></div>
+    </div>
+
+    <div id="singleClinicView" class="report-card hidden">
+      <div class="report-header">
+        <h2 id="unitTitle">Clinic 1 (Unit 1)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-pdf" onclick="downloadPDFCurrent()">⬇ Download PDF</button>
+          <button type="button" class="btn" onclick="printCurrentClinic()">🖨 Print This Clinic</button>
+          <button type="button" class="btn btn-primary" id="editBtn" onclick="toggleEdit()">✎ Edit Report</button>
+        </div>
+      </div>
+
+      <div id="viewMode">
+        <div class="section section-work">
+          <h3>Work Done</h3>
+          <div class="section-content" id="viewWork">—</div>
+        </div>
+        <div class="section section-parts">
+          <h3>Required Parts</h3>
+          <div class="section-content" id="viewParts">—</div>
+        </div>
+        <div class="section section-notes">
+          <h3>Notes</h3>
+          <div class="section-content" id="viewNotes">—</div>
+        </div>
+      </div>
+
+      <div id="editMode" class="hidden">
+        <div class="field-group">
+          <label>Clinic / Unit Name:</label>
+          <input type="text" id="editName">
+        </div>
+        <div class="section section-work">
+          <h3>Work Done</h3>
+          <textarea id="editWork"></textarea>
+        </div>
+        <div class="section section-parts">
+          <h3>Required Parts</h3>
+          <textarea id="editParts"></textarea>
+        </div>
+        <div class="section section-notes">
+          <h3>Notes</h3>
+          <textarea id="editNotes"></textarea>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:12px;">
+          <button type="button" class="btn btn-primary" onclick="saveEdit()">✔ Save Changes</button>
+          <button type="button" class="btn" onclick="cancelEdit()">✖ Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="printContainer"></div>
+
+  <script>
+    var STORAGE_KEY = "dentalClinicsReport_complete_v4";
+
+    var defaultData = {
+      1: {
+        name: "Clinic 1 (Unit 1)",
+        work: "Replaced the water adjustment valve.",
+        parts: "Suction head.\nLight screw (or light unit if replacement is required).",
+        notes: "Suction head is weak and needs to be replaced.\nLight needs to be fixed (screw) or replaced."
+      },
+      2: {
+        name: "Clinic 2 (Unit 2)",
+        work: "",
+        parts: "",
+        notes: "Not inspected yet."
+      },
+      3: {
+        name: "Clinic 3 (Unit 3)",
+        work: "",
+        parts: "",
+        notes: "Not inspected yet."
+      },
+      4: {
+        name: "Clinic 4 (Unit 4)",
+        work: "Repaired the light.",
+        parts: "Water adjustment valve.",
+        notes: "Inspected; light repaired."
+      },
+      5: {
+        name: "Clinic 5 (Unit 5)",
+        work: "Fixed suction (was not working).",
+        parts: "Weak suction head.\nWater adjustment SW valve.",
+        notes: "Light needs to be fixed and is not setting properly.\nSuction head is weak and needs replacement."
+      },
+      6: {
+        name: "Clinic 6 (Unit 6)",
+        work: "",
+        parts: "",
+        notes: "Not inspected yet."
+      },
+      7: {
+        name: "Clinic 7 (Unit 7)",
+        work: "Fixed all tubes.\nFixed power switch/supply (Power - S).",
+        parts: "6 water adjustment valves.\n3 T-connectors.\nSuction tube.\nAir source (Hoover).\nPush switch (under control).\nMain box for drain and suction.",
+        notes: "Suction tube needs to be fixed.\nNeeds air source.\nPush SW under control.\nMain box for drain and suction needed.\nS.W. High-Low water not working."
+      },
+      8: {
+        name: "Clinic 8 (Unit 8)",
+        work: "",
+        parts: "1 motor for backrest.\n3 solenoid valves (24V DC, 4mm in/out).\n7 water adjustment valves.\n1 handpiece coupler (4-hole).\n1 main supply water filter.\nCup filter / spittoon (cuspidor) parts.",
+        notes: "Check cup filter / spittoon (cuspidor).\nCheck copper/brass & plastic basin (corrosion/rust).\nCheck electrical wires (steel braided / silicone).\nCheck chair base and handpiece for missing screws/nuts.\nCheck tubes for missing nuts/fittings."
+      },
+      9: {
+        name: "Clinic 9 (Unit 9)",
+        work: "",
+        parts: "",
+        notes: "Cup water not working (disconnected).\nSuction only one working.\nWater (cup) working: 1 line.\nWater line not working."
+      },
+      10: {
+        name: "Clinic 10 (Celeb)",
+        work: "Scaler working.",
+        parts: "",
+        notes: "Suction only one (low suction).\nWater (cup) not working (disconnected).\nScaler working.\nAir leakage (doctor table)."
+      },
+      11: {
+        name: "Clinic 11 (Unit 11)",
+        work: "Cleaned cup opening and serviced suction.",
+        parts: "",
+        notes: "Low suction not working.\nScaler not working.\nNo modification made to chair; board not opened and scaler valve not accessed.\nChair is in good condition in general inspection."
+      },
+      12: {
+        name: "Clinic 12 (Unit 12)",
+        work: "",
+        parts: "H.S. hand (needs replacement).\nLow suction repair parts.",
+        notes: "Foot control (Valve A) not working.\nSuction only High - 90%.\nSuction Low needs to be fixed.\nH.S. hand needs to be replaced."
+      },
+      13: {
+        name: "Clinic 13 (Unit 13)",
+        work: "Fixed light.",
+        parts: "PCB board for scaler (weak).\nFoot control valve.",
+        notes: "Scaler is weak and needs PCB board.\nFoot control valve needs replacement."
+      },
+      14: { name: "Clinic 14 (Unit 14)", work: "", parts: "", notes: "Pending inspection." },
+      15: { name: "Clinic 15 (Unit 15)", work: "", parts: "", notes: "Pending inspection." },
+      16: { name: "Clinic 16 (Unit 16)", work: "", parts: "", notes: "Pending inspection." },
+      17: { name: "Clinic 17 (Unit 17)", work: "", parts: "", notes: "Pending inspection." }
+    };
+
+    var reportData = loadData();
+    var currentTab = "ALL";
+    var isEditing = false;
+
+    function loadData() {
+      try {
+        if (window.localStorage) {
+          var saved = window.localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            var parsed = JSON.parse(saved);
+            var merged = {};
+            for (var i = 1; i <= 17; i++) {
+              merged[i] = parsed[i] ? parsed[i] : defaultData[i];
+            }
+            return merged;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+
+    function persistData() {
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(reportData));
+        }
+      } catch (e) {}
+    }
+
+    function getStatus(unitData) {
+      var combined = (unitData.work + " " + unitData.parts + " " + unitData.notes).toLowerCase();
+      if (combined.indexOf("not inspected") !== -1 || combined.indexOf("pending inspection") !== -1) {
+        return "pending";
+      }
+      if (unitData.parts.trim() !== "" || combined.indexOf("not working") !== -1 || combined.indexOf("needs") !== -1) {
+        return "warn";
+      }
+      return "ok";
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\n/g, "<br>");
+    }
+
+    function renderTabs() {
+      var container = document.getElementById("tabsContainer");
+      container.innerHTML = "";
+
+      var allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "tab-btn all-tab" + (currentTab === "ALL" ? " active" : "");
+      allBtn.innerHTML = "📋 All Clinics (1-17)";
+      allBtn.onclick = function() {
+        if (isEditing && !confirm("You have unsaved changes. Switch anyway?")) return;
+        isEditing = false;
+        currentTab = "ALL";
+        renderTabs();
+        renderView();
+      };
+      container.appendChild(allBtn);
+
+      for (var i = 1; i <= 17; i++) {
+        (function(num) {
+          var unit = reportData[num];
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab-btn" + (currentTab === num ? " active" : "");
+          var status = getStatus(unit);
+          btn.innerHTML = '<span class="status-dot dot-' + status + '"></span> Clinic ' + num;
+          btn.onclick = function() {
+            if (isEditing && !confirm("You have unsaved changes. Switch anyway?")) return;
+            isEditing = false;
+            currentTab = num;
+            renderTabs();
+            renderView();
+          };
+          container.appendChild(btn);
+        })(i);
+      }
+    }
+
+    function renderView() {
+      var allView = document.getElementById("allClinicsView");
+      var singleView = document.getElementById("singleClinicView");
+
+      if (currentTab === "ALL") {
+        allView.classList.remove("hidden");
+        singleView.classList.add("hidden");
+        renderAllClinics();
+      } else {
+        allView.classList.add("hidden");
+        singleView.classList.remove("hidden");
+        renderSingleClinic(currentTab);
+      }
+    }
+
+    function renderAllClinics() {
+      var grid = document.getElementById("allClinicsGrid");
+      grid.innerHTML = "";
+
+      for (var i = 1; i <= 17; i++) {
+        (function(num) {
+          var unit = reportData[num];
+          var card = document.createElement("div");
+          card.className = "clinic-summary-card";
+          card.innerHTML =
+            '<div class="clinic-summary-header">' +
+              '<h3>' + escapeHtml(unit.name) + '</h3>' +
+              '<button type="button" class="btn" onclick="openClinic(' + num + ')">Open / Edit</button>' +
+            '</div>' +
+            '<div class="section section-work">' +
+              '<h3>Work Done</h3>' +
+              '<div class="section-content">' + (escapeHtml(unit.work) || "None reported.") + '</div>' +
+            '</div>' +
+            '<div class="section section-parts">' +
+              '<h3>Required Parts</h3>' +
+              '<div class="section-content">' + (escapeHtml(unit.parts) || "None.") + '</div>' +
+            '</div>' +
+            '<div class="section section-notes">' +
+              '<h3>Notes</h3>' +
+              '<div class="section-content">' + (escapeHtml(unit.notes) || "None.") + '</div>' +
+            '</div>';
+          grid.appendChild(card);
+        })(i);
+      }
+    }
+
+    function openClinic(num) {
+      currentTab = num;
+      isEditing = false;
+      renderTabs();
+      renderView();
+      window.scrollTo(0, 0);
+    }
+
+    function renderSingleClinic(num) {
+      var unit = reportData[num];
+      document.getElementById("unitTitle").textContent = unit.name;
+
+      document.getElementById("viewWork").textContent = unit.work.trim() || "None reported.";
+      document.getElementById("viewParts").textContent = unit.parts.trim() || "None.";
+      document.getElementById("viewNotes").textContent = unit.notes.trim() || "None.";
+
+      document.getElementById("viewMode").classList.remove("hidden");
+      document.getElementById("editMode").classList.add("hidden");
+      document.getElementById("editBtn").classList.remove("hidden");
+      document.getElementById("editBtn").textContent = "✎ Edit Report";
+      isEditing = false;
+    }
+
+    function toggleEdit() {
+      if (!isEditing && currentTab !== "ALL") {
+        var unit = reportData[currentTab];
+        document.getElementById("editName").value = unit.name;
+        document.getElementById("editWork").value = unit.work;
+        document.getElementById("editParts").value = unit.parts;
+        document.getElementById("editNotes").value = unit.notes;
+
+        document.getElementById("viewMode").classList.add("hidden");
+        document.getElementById("editMode").classList.remove("hidden");
+        document.getElementById("editBtn").classList.add("hidden");
+        isEditing = true;
+      }
+    }
+
+    function saveEdit() {
+      if (currentTab === "ALL") return;
+      reportData[currentTab].name = document.getElementById("editName").value.trim() || ("Clinic " + currentTab + " (Unit " + currentTab + ")");
+      reportData[currentTab].work = document.getElementById("editWork").value.trim();
+      reportData[currentTab].parts = document.getElementById("editParts").value.trim();
+      reportData[currentTab].notes = document.getElementById("editNotes").value.trim();
+
+      persistData();
+      isEditing = false;
+      renderTabs();
+      renderView();
+    }
+
+    function cancelEdit() {
+      if (confirm("Discard unsaved changes?")) {
+        isEditing = false;
+        renderSingleClinic(currentTab);
+      }
+    }
+
+    function resetData() {
+      if (confirm("Reset all reports to default initial data?")) {
+        try {
+          if (window.localStorage) window.localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        reportData = JSON.parse(JSON.stringify(defaultData));
+        renderTabs();
+        renderView();
+      }
+    }
+
+    // ==================== PRINT & STANDALONE HTML ====================
+
+    function buildPrintBlock(num) {
+      var unit = reportData[num];
+      var workText = (unit.work || "").trim() || "None reported.";
+      var partsText = (unit.parts || "").trim() || "None.";
+      var notesText = (unit.notes || "").trim() || "None.";
+
+      return (
+        '<div class="print-unit-block">' +
+          '<h2>' + escapeHtml(unit.name) + '</h2>' +
+          '<div class="print-section print-section-work">' +
+            '<strong>Work Done</strong>' +
+            '<div>' + escapeHtml(workText) + '</div>' +
+          '</div>' +
+          '<div class="print-section print-section-parts">' +
+            '<strong>Required Parts</strong>' +
+            '<div>' + escapeHtml(partsText) + '</div>' +
+          '</div>' +
+          '<div class="print-section print-section-notes">' +
+            '<strong>Notes</strong>' +
+            '<div>' + escapeHtml(notesText) + '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderPrintContainer(unitsArray) {
+      var container = document.getElementById("printContainer");
+      var html =
+        '<div class="print-doc-header">' +
+          '<h1>Dental Clinics Technical Inspection Report</h1>' +
+          '<span>Units: ' + unitsArray.length + '</span>' +
+        '</div>';
+
+      for (var i = 0; i < unitsArray.length; i++) {
+        html += buildPrintBlock(unitsArray[i]);
+      }
+      container.innerHTML = html;
+    }
+
+    function printFullReport() {
+      var allUnits = [];
+      for (var i = 1; i <= 17; i++) allUnits.push(i);
+      renderPrintContainer(allUnits);
+      // استدعاء متزامن مباشر بدون تأخير لضمان قبول المتصفح
+      window.print();
+    }
+
+    function printCurrentClinic() {
+      if (currentTab === "ALL") {
+        printFullReport();
+        return;
+      }
+      renderPrintContainer([currentTab]);
+      window.print();
+    }
+
+    function openPrintTab() {
+      var allUnits = [];
+      for (var i = 1; i <= 17; i++) allUnits.push(i);
+      var blocksHtml = "";
+      for (var j = 0; j < allUnits.length; j++) {
+        blocksHtml += buildPrintBlock(allUnits[j]);
+      }
+
+      var standalone =
+        '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Dental Clinics Report</title>' +
+        '<style>' +
+        'body{font-family:Arial,sans-serif;color:#1e293b;padding:20px;max-width:900px;margin:auto;}' +
+        'h1{color:#115e59;border-bottom:2px solid #0f766e;padding-bottom:8px;}' +
+        '.print-unit-block{border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:14px;page-break-inside:avoid;}' +
+        '.print-unit-block h2{font-size:14pt;color:#115e59;margin:0 0 8px;border-bottom:1px solid #e2e8f0;padding-bottom:4px;}' +
+        '.print-section{margin-bottom:8px;padding:8px 10px;border-left:4px solid;font-size:10pt;white-space:pre-line;}' +
+        '.print-section strong{display:block;font-size:8.5pt;text-transform:uppercase;color:#334155;margin-bottom:2px;}' +
+        '.print-section-work{background:#ecfdf5;border-color:#10b981;}' +
+        '.print-section-parts{background:#eff6ff;border-color:#3b82f6;}' +
+        '.print-section-notes{background:#fffbeb;border-color:#f59e0b;}' +
+        '.no-print{margin-bottom:15px;text-align:right;}' +
+        '.no-print button{padding:10px 16px;background:#0f766e;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;}' +
+        '@media print{.no-print{display:none!important;}body{padding:0;}}' +
+        '</style></head><body>' +
+        '<div class="no-print"><button onclick="window.print()">🖨 Print / Save as PDF</button></div>' +
+        '<h1>Dental Clinics Technical Inspection Report</h1>' +
+        blocksHtml +
+        '</body></html>';
+
+      var blob = new Blob([standalone], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var win = window.open(url, "_blank");
+      if (!win) {
+        alert("Popup blocked. Please use the 'Download PDF' button instead.");
+      }
+    }
+
+    // ==================== PURE JS DIRECT PDF GENERATOR ====================
+
+    function toAscii(str) {
+      return String(str || "")
+        .replace(/—/g, "-")
+        .replace(/–/g, "-")
+        .replace(/[’‘]/g, "'")
+        .replace(/[“”]/g, '"')
+        .replace(/[^\x20-\x7E\n]/g, "");
+    }
+
+    function escapePdfText(str) {
+      return toAscii(str)
+        .replace(/\\/g, "\\\\")
+        .replace(/\(/g, "\\(")
+        .replace(/\)/g, "\\)");
+    }
+
+    function wrapTextLines(text, maxWidth, fontSize) {
+      var clean = toAscii(text);
+      var paragraphs = clean.split("\n");
+      var result = [];
+      var avgCharWidth = fontSize * 0.52;
+      var maxChars = Math.max(20, Math.floor(maxWidth / avgCharWidth));
+
+      for (var p = 0; p < paragraphs.length; p++) {
+        var line = paragraphs[p].trim();
+        if (!line) {
+          result.push("");
+          continue;
+        }
+        var words = line.split(/\s+/);
+        var current = "";
+        for (var w = 0; w < words.length; w++) {
+          var word = words[w];
+          if ((current + " " + word).trim().length <= maxChars) {
+            current = (current + " " + word).trim();
+          } else {
+            if (current) result.push(current);
+            current = word;
+          }
+        }
+        if (current) result.push(current);
+      }
+      return result;
+    }
+
+    function buildPdfBinary(unitsArray) {
+      var pageWidth = 595;
+      var pageHeight = 842;
+      var marginX = 45;
+      var contentWidth = pageWidth - marginX * 2;
+      var pagesContent = [];
+      var currentStream = "";
+      var y = pageHeight - 50;
+
+      function addRaw(cmd) {
+        currentStream += cmd + "\n";
+      }
+
+      function startNewPage() {
+        pagesContent.push(currentStream);
+        currentStream = "";
+        y = pageHeight - 50;
+      }
+
+      function drawText(text, x, yPos, font, size, rgb) {
+        var fontRef = font === "bold" ? "/F2" : "/F1";
+        var colorCmd = rgb ? (rgb[0] + " " + rgb[1] + " " + rgb[2] + " rg ") : "0.1 0.1 0.1 rg ";
+        addRaw("BT " + colorCmd + fontRef + " " + size + " Tf " + x + " " + yPos + " Td (" + escapePdfText(text) + ") Tj ET");
+      }
+
+      function drawLine(x1, y1, x2, y2) {
+        addRaw("0.8 0.85 0.9 RG 0.8 w " + x1 + " " + y1 + " m " + x2 + " " + y2 + " l S");
+      }
+
+      // Header
+      drawText("Dental Clinics Technical Inspection Report", marginX, y, "bold", 16, [0.07, 0.37, 0.35]);
+      y -= 16;
+      drawText("Units Summary: " + unitsArray.length + " Clinic(s)", marginX, y, "normal", 9.5, [0.4, 0.45, 0.5]);
+      y -= 12;
+      drawLine(marginX, y, pageWidth - marginX, y);
+      y -= 18;
+
+      for (var i = 0; i < unitsArray.length; i++) {
+        var unit = reportData[unitsArray[i]];
+        var workLines = wrapTextLines(unit.work.trim() || "None reported.", contentWidth - 20, 9.5);
+        var partsLines = wrapTextLines(unit.parts.trim() || "None.", contentWidth - 20, 9.5);
+        var notesLines = wrapTextLines(unit.notes.trim() || "None.", contentWidth - 20, 9.5);
+
+        var neededHeight = 24 + (workLines.length + partsLines.length + notesLines.length) * 12 + 34;
+
+        if (y - neededHeight < 45) {
+          startNewPage();
+        }
+
+        // Unit title
+        drawText(unit.name, marginX, y, "bold", 12, [0.07, 0.37, 0.35]);
+        y -= 14;
+
+        // Work Done
+        drawText("WORK DONE", marginX, y, "bold", 8.5, [0.2, 0.3, 0.4]);
+        y -= 11;
+        for (var w = 0; w < workLines.length; w++) {
+          drawText(workLines[w], marginX + 10, y, "normal", 9.5, [0.1, 0.1, 0.1]);
+          y -= 11.5;
+        }
+        y -= 3;
+
+        // Required Parts
+        drawText("REQUIRED PARTS", marginX, y, "bold", 8.5, [0.2, 0.3, 0.4]);
+        y -= 11;
+        for (var p = 0; p < partsLines.length; p++) {
+          drawText(partsLines[p], marginX + 10, y, "normal", 9.5, [0.1, 0.1, 0.1]);
+          y -= 11.5;
+        }
+        y -= 3;
+
+        // Notes
+        drawText("NOTES", marginX, y, "bold", 8.5, [0.2, 0.3, 0.4]);
+        y -= 11;
+        for (var n = 0; n < notesLines.length; n++) {
+          drawText(notesLines[n], marginX + 10, y, "normal", 9.5, [0.1, 0.1, 0.1]);
+          y -= 11.5;
+        }
+
+        y -= 6;
+        drawLine(marginX, y, pageWidth - marginX, y);
+        y -= 16;
+      }
+
+      pagesContent.push(currentStream);
+
+      // Add page numbers
+      var totalPages = pagesContent.length;
+      for (var pg = 0; pg < totalPages; pg++) {
+        var footer = "0.5 0.5 0.5 rg BT /F1 8.5 Tf " + (pageWidth - 95) + " 25 Td (Page " + (pg + 1) + " of " + totalPages + ") Tj ET\n";
+        pagesContent[pg] += footer;
+      }
+
+      // Build PDF Objects
+      var objects = [];
+      // 1: Catalog
+      objects.push("<< /Type /Catalog /Pages 2 0 R >>");
+      // 2: Pages (placeholder kids, updated below)
+      var kidsRefs = [];
+      for (var k = 0; k < totalPages; k++) {
+        kidsRefs.push((5 + k * 2) + " 0 R");
+      }
+      objects.push("<< /Type /Pages /Kids [" + kidsRefs.join(" ") + "] /Count " + totalPages + " >>");
+      // 3: Font Helvetica
+      objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+      // 4: Font Helvetica-Bold
+      objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+
+      // Pages & Contents
+      for (var m = 0; m < totalPages; m++) {
+        var contentObjNum = 5 + m * 2;
+        var pageObjNum = 6 + m * 2;
+        var streamStr = pagesContent[m];
+        objects.push(
+          "<< /Length " + streamStr.length + " >>\nstream\n" + streamStr + "endstream"
+        );
+        objects.push(
+          "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageWidth + " " + pageHeight + "] " +
+          "/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + contentObjNum + " 0 R >>"
+        );
+      }
+
+      // Serialize PDF
+      var pdf = "%PDF-1.4\n";
+      var offsets = [0];
+
+      for (var idx = 0; idx < objects.length; idx++) {
+        offsets.push(pdf.length);
+        pdf += (idx + 1) + " 0 obj\n" + objects[idx] + "\nendobj\n";
+      }
+
+      var xrefPos = pdf.length;
+      pdf += "xref\n0 " + (objects.length + 1) + "\n";
+      pdf += "0000000000 65535 f \n";
+      for (var o = 1; o < offsets.length; o++) {
+        var offStr = String(offsets[o]);
+        while (offStr.length < 10) offStr = "0" + offStr;
+        pdf += offStr + " 00000 n \n";
+      }
+      pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF";
+
+      return pdf;
+    }
+
+    function downloadPDF(unitsArray, filename) {
+      var pdfStr = buildPdfBinary(unitsArray);
+      var blob = new Blob([pdfStr], { type: "application/pdf" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename || "Dental_Clinics_Report.pdf";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function() {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1000);
+    }
+
+    function downloadPDFAll() {
+      var allUnits = [];
+      for (var i = 1; i <= 17; i++) allUnits.push(i);
+      downloadPDF(allUnits, "Dental_Clinics_Report_1-17.pdf");
+    }
+
+    function downloadPDFCurrent() {
+      if (currentTab === "ALL") {
+        downloadPDFAll();
+        return;
+      }
+      downloadPDF([currentTab], "Clinic_" + currentTab + "_Report.pdf");
+    }
+
+    window.onload = function() {
+      renderTabs();
+      renderView();
+    };
+  </script>
+</body>
+</html>
